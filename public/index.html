@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SyncVault · Cloud file sync</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><path d='M9 20a5 5 0 0 1 1-9.9A7 7 0 0 1 23.5 12 4.5 4.5 0 0 1 23 21H10' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/></svg>" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 32 32"><path d="M9 21a5 5 0 0 1 1-9.9A7 7 0 0 1 23.5 13 4.5 4.5 0 0 1 23 22H10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">SyncVault</div>
+          <div class="brand-sub">Delta-sync cloud storage</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="uploadBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
+        Upload files
+      </button>
+      <button class="btn btn-ghost btn-block" id="newFileBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        New text file
+      </button>
+      <input type="file" id="fileInput" multiple hidden />
+
+      <nav class="nav">
+        <a class="nav-item active" data-view="files">
+          <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          My files <span class="count" id="countFiles">0</span>
+        </a>
+        <a class="nav-item" data-view="conflicts">
+          <svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          Conflicts <span class="count warn" id="countConflicts">0</span>
+        </a>
+        <a class="nav-item" data-view="bin">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+          Recycle bin <span class="count" id="countBin">0</span>
+        </a>
+      </nav>
+
+      <div class="storage-card">
+        <div class="storage-head">
+          <span>Storage efficiency</span>
+          <span class="ratio" id="ratio">1.0×</span>
+        </div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring">
+            <circle cx="60" cy="60" r="50" class="ring-bg"/>
+            <circle cx="60" cy="60" r="50" class="ring-fg" id="ringFg"/>
+          </svg>
+          <div class="ring-label"><b id="savedPct">0%</b><span>space saved</span></div>
+        </div>
+        <dl class="kv">
+          <div><dt>Logical data</dt><dd id="logical">0 B</dd></div>
+          <div><dt>Actually stored</dt><dd id="physical">0 B</dd></div>
+          <div><dt>Unique chunks</dt><dd id="chunks">0</dd></div>
+          <div><dt>Versions kept</dt><dd id="versions">0</dd></div>
+        </dl>
+      </div>
+
+      <div class="live" id="live"><span class="dot"></span><span id="liveText">Connecting…</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">My files</h1>
+          <p class="muted" id="viewSub">Everything here syncs across your devices automatically.</p>
+        </div>
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" placeholder="Search files" autocomplete="off" />
+          <kbd>/</kbd>
+        </div>
+      </header>
+
+      <section class="dropzone" id="dropzone">
+        <div class="dz-inner">
+          <div class="dz-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg></div>
+          <div><b>Drop files to upload</b><span class="muted"> — files are split into content-defined chunks in your browser and only new chunks are sent.</span></div>
+        </div>
+      </section>
+
+      <section class="table-card">
+        <table class="files">
+          <thead>
+            <tr><th class="col-name">Name</th><th>Modified</th><th>Device</th><th class="num">Versions</th><th class="num">Size</th><th></th></tr>
+          </thead>
+          <tbody id="fileRows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>
+          <div class="empty-art"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+          <h3 id="emptyTitle">No files yet</h3>
+          <p class="muted" id="emptyText">Drag files here, or create a text file to try versioning and diffs.</p>
+        </div>
+      </section>
+    </main>
+
+    <aside class="details" id="details" aria-hidden="true">
+      <div class="details-head">
+        <div class="file-icon big" id="dIcon"></div>
+        <div class="d-title">
+          <h2 id="dName">—</h2>
+          <p class="muted" id="dPath"></p>
+        </div>
+        <button class="icon-btn" id="closeDetails" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="d-actions">
+        <a class="btn btn-ghost" id="dDownload"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>Download</a>
+        <button class="btn btn-ghost" id="dEdit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Edit</button>
+        <button class="btn btn-ghost danger" id="dDelete"><svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Delete</button>
+      </div>
+      <div class="conflict-note" id="dConflict" hidden></div>
+      <h3 class="section-title">Version history</h3>
+      <p class="muted small">Pick two versions to compare them line by line.</p>
+      <ol class="timeline" id="dVersions"></ol>
+      <button class="btn btn-primary btn-block" id="compareBtn" disabled>Compare selected versions</button>
+    </aside>
+  </div>
+
+  <!-- Diff viewer -->
+  <dialog class="modal wide" id="diffModal">
+    <div class="modal-head">
+      <h2 id="diffTitle">Compare versions</h2>
+      <div class="diff-stats" id="diffStats"></div>
+      <button class="icon-btn" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="diff" id="diffBody"></div>
+  </dialog>
+
+  <!-- Text editor -->
+  <dialog class="modal wide" id="editModal">
+    <div class="modal-head">
+      <input class="path-input" id="editPath" placeholder="notes/todo.txt" />
+      <span class="muted small" id="editBase"></span>
+      <button class="icon-btn" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <textarea id="editText" spellcheck="false" placeholder="Start typing…"></textarea>
+    <div class="modal-foot">
+      <span class="muted small">Saving uploads only the chunks that changed. Edit the same file in two tabs to see conflict handling.</span>
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" id="saveEdit">Save &amp; sync</button>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
