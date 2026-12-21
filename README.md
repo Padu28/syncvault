@@ -114,11 +114,6 @@ Hot downloads can go through Azure Front Door CDN, since chunks are immutable an
 `npm test` runs 10 tests: chunk coverage and size bounds, insert-locality (delta sync), LCS correctness, path traversal,
 and end-to-end over real HTTP (dedupe ratio, diff, conflict copy, resumable upload, corrupt-chunk rejection, restore, GC).
 
-## 📄 Resume bullets
-- Built a OneDrive-style file sync service in Node.js with **content-defined chunking** and **SHA-256 dedup**. Editing one line of a 33 KB file uploads 1 of 8 chunks; the sample dataset reaches a **3× storage dedupe ratio**.
-- Designed a **resumable, integrity-checked upload protocol** and **optimistic-concurrency conflict resolution** (conflicted copies), with live multi-device updates over Server-Sent Events.
-- Implemented an **LCS dynamic-programming diff** with prefix/suffix trimming, plus mark-and-sweep chunk garbage collection. Covered by 10 unit and end-to-end tests.
-
 ## 🗂 Structure
 ```
 src/server.js      HTTP API + static UI (node:http)
