@@ -1,5 +1,7 @@
 # ☁️ SyncVault: OneDrive-style file sync with delta uploads
 
+![ci](https://github.com/Padu28/syncvault/actions/workflows/ci.yml/badge.svg)
+
 SyncVault is a cloud file-sync system: a web app, a two-way desktop sync client and an HTTP API.
 When you edit one line of a 50 MB file, only the changed ~4 KB chunk is uploaded. Every version is kept,
 you can compare any two versions with an LCS diff, and edits made at the same time on two devices never overwrite each other.
@@ -30,7 +32,8 @@ you can compare any two versions with an LCS diff, and edits made at the same ti
 ## 🚀 Run it
 
 ```bash
-cd 1-SyncVault
+git clone https://github.com/Padu28/syncvault.git
+cd syncvault
 npm start                 # http://localhost:4000
 npm run demo              # (2nd terminal) seed sample files, versions and a conflict
 npm test                  # 10 tests: unit + end-to-end over HTTP
